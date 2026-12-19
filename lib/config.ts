@@ -122,7 +122,9 @@ export function getServerConfig(): ServerConfig {
     }
     if (!process.env.LAYERSWAP_API_KEY) {
       warnings.push(
-        "Falta LAYERSWAP_API_KEY: las cotizaciones del puente usarán el simulador hasta que configures la clave (solo servidor).",
+        stellarNetwork === "public"
+          ? "Falta LAYERSWAP_API_KEY: sin ella no hay cotización real del puente y /api/quote responderá 422 en la pierna del puente (no se simula en silencio)."
+          : "Red Stellar testnet: la pierna del puente Layerswap (mainnet) permanece simulada y etiquetada; no se usa para ejecutar valor real.",
       );
     }
     if (stellarNetwork === "testnet") {
@@ -235,6 +237,8 @@ export interface PublicConfig {
     vankIsProduction: boolean;
     vankSandboxReachable: boolean | null; // null = aún no se sondea
   };
+  /** Project ID público de WalletConnect (opcional; si falta, móvil deshabilitado). */
+  walletConnectProjectId: string | null;
   warnings: string[];
 }
 
@@ -254,6 +258,8 @@ export function toPublicConfig(
       vankIsProduction: cfg.vank.isProduction,
       vankSandboxReachable,
     },
+    walletConnectProjectId:
+      process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID?.trim() || null,
     warnings: cfg.warnings,
   };
 }
