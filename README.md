@@ -1,36 +1,31 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Celo → Stellar → Bre-B
 
-## Getting Started
+Esta aplicación muestra cómo cotizar una ruta de COPm en Celo a pesos colombianos: primero se cotiza el cambio a USDT, luego el puente a USDC en Stellar y finalmente el retiro por Bre-B. **Empiece en modo demo:** sus cotizaciones y estados son simulados; un comprobante de la demo no acredita un pago real.
 
-First, run the development server:
+## Ejecutar la demo
 
-```bash
+Desde la raíz del repositorio, con Node.js 22 y npm:
+
+```sh
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Abra [localhost:3000](http://localhost:3000). Sin configurar variables, la aplicación selecciona el modo demo. No se necesitan credenciales de proveedores para ese modo.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Dónde continuar el desarrollo
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Para trabajar en… | Empiece por… |
+| --- | --- |
+| Pantallas de cotización, seguimiento y comprobante | `components/flow/FlowApp.tsx` |
+| Composición de cotizaciones y cálculo de importes | `lib/quote.ts`, `lib/money.ts` |
+| Estados de una orden y sus transiciones | `lib/orders/machine.ts` |
+| Operaciones del servidor y adaptadores externos | `app/api/`, `lib/providers/` |
 
-## Learn More
+Para comprobar cambios locales, ejecute `npm run typecheck`, `npm run lint`, `npm test` y `npm run build`. Las pruebas unitarias en `tests/` no sustituyen una prueba de integración con proveedores.
 
-To learn more about Next.js, take a look at the following resources:
+## Integración y estado
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Consulte [.env.example](.env.example) antes de usar `APP_MODE=integration`. Para consultas de integración, mantenga `ALLOW_MAINNET_EXECUTION=false`. No use fondos reales para probar la aplicación.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+[TAREAS.md](TAREAS.md) conserva la investigación, los bloqueos externos registrados y el plan original. Sus casillas reflejan un checkpoint anterior: contraste cada pendiente con el código y las pruebas. El [README original](docs/README.original.md) se conserva como referencia.
