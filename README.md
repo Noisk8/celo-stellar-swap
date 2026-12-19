@@ -28,7 +28,7 @@ Para comprobar cambios locales, ejecute `npm run typecheck`, `npm run lint`, `np
 
 Consulte [.env.example](.env.example) antes de usar `APP_MODE=integration`. Para consultas de integración, mantenga `ALLOW_MAINNET_EXECUTION=false`. No use fondos reales para probar la aplicación.
 
-[TAREAS.md](TAREAS.md) conserva la investigación, los bloqueos externos registrados y el plan original. Sus casillas reflejan un checkpoint anterior: contraste cada pendiente con el código y las pruebas. El [README original](docs/README.original.md) se conserva como referencia.
+El [README original](docs/README.original.md) se conserva como referencia. La investigación y el plan de trabajo previos quedan en el historial de Git; este README describe el estado actual del repositorio.
 
 ## Qué está disponible
 
@@ -41,10 +41,23 @@ Consulte [.env.example](.env.example) antes de usar `APP_MODE=integration`. Para
 
 ### Reproducir las pruebas
 
-Con las dependencias instaladas, ejecute `npm test` para las pruebas unitarias. El comando previsto para el navegador móvil es `npm run test:e2e`, con Chromium de Playwright (`npx playwright install chromium`). No considere comprobado el flujo móvil hasta que la suite termine correctamente. El modo demo no requiere billeteras con fondos.
+Con las dependencias instaladas, ejecute `npm test` para las pruebas unitarias. Para las pruebas del navegador móvil, use `npm run test:e2e` con Chromium de Playwright (`npx playwright install chromium`). No considere comprobado el flujo móvil hasta que la suite termine correctamente. El modo demo no requiere billeteras con fondos.
 
 ### Referencias de integración
 
-La [especificación SEP-38](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0038.md) define la petición de cotización y su respuesta. El método de entrega por Bre-B y la ruta específica de Layerswap requieren confirmación con los proveedores antes de usar la integración. Véanse las [notas de investigación y los bloqueos](TAREAS.md#3-bloqueos-externos-reportar-no-simular-en-silencio) para el contexto del checkpoint.
+La [especificación SEP-38](https://github.com/stellar/stellar-protocol/blob/master/ecosystem/sep-0038.md) define la petición de cotización y su respuesta. El método de entrega por Bre-B y la ruta específica de Layerswap requieren confirmación con los proveedores antes de usar la integración.
+
+## Brechas conocidas y bloqueos externos
+
+Estos puntos dependen de acceso o confirmación fuera del repositorio. No implican soporte de fondos reales ni ejecución en mainnet.
+
+| Bloqueo | Estado observado | Efecto | Qué lo desbloquea |
+| --- | --- | --- | --- |
+| Sandbox de VANK (`dev-stable-anchor.thisisvank.com`) sin respuesta TCP | Verificado el 2026-12-19 | El retiro real (SEP-10/38/6/12) no se pudo probar contra sandbox; el adaptador queda configurable con `VANK_BASE_URL`. La demo sigue funcional. | Que el sandbox responda o que haya acceso de red al ambiente |
+| `LAYERSWAP_API_KEY` ausente | Sin clave en el entorno | No hay cotizaciones reales del puente; en integración se reporta el faltante. | Clave del panel de Layerswap (solo servidor) |
+| `NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID` ausente | Sin identificador de proyecto | La opción WalletConnect se oculta; la extensión del navegador sigue disponible sin esa configuración. | Identificador de proyecto de Reown/WalletConnect |
+| Certificación y acuerdo con VANK para producción | No solicitado | No se ejecuta nada en mainnet; la ejecución real permanece bloqueada por configuración. | Certificación en sandbox, contacto con VANK y `client_domain` propio |
+| Nombres de red/token de Layerswap para Stellar | Sin confirmar contra la API con clave | Si no coinciden, la cotización puede devolver `ROUTE_NOT_FOUND_ERROR`; se ajustan por variables de entorno. | Verificar con `GET /networks` y `GET /connections` usando la clave |
+| Aprobación de proveedor para ejecución real | Pendiente | Toda acción que mueva fondos reales permanece bloqueada (`ALLOW_MAINNET_EXECUTION=false`). | Aprobación expresa y revisión del flujo |
 
 Descripción original del proyecto: `celo-stellar-swap` — “app web to swap”.
