@@ -3,6 +3,10 @@
 > Actualizado: 2026-12-19 (checkpoint WIP). Este archivo describe qué está hecho,
 > qué falta y los bloqueos externos. Al terminar, se reemplaza por el README final.
 
+## Nota de seguimiento
+
+Las casillas de este documento son el plan original, no el resultado de una ejecución reciente. Los adaptadores, las rutas y el flujo de la demo ya existen; consulte la matriz del [README](README.md#qué-está-disponible) para distinguir implementación de verificación con proveedores.
+
 ## 1. Estado actual (hecho)
 
 ### Investigación verificada (2026-12-19)
@@ -130,14 +134,13 @@
 ## 4. Cómo continuar
 
 ```bash
-export PATH="$HOME/.local/node/bin:$PATH"   # Node 22 instalado en ~/.local/node (sin sudo)
-cd /home/fidel/celo-stellar-swap
-npm install
+# Desde la raíz del repositorio, con Node.js 22
+npm ci
 npm run dev          # http://localhost:3000
 npm run typecheck && npm run lint && npm test && npm run build
 ```
 
-Entorno actual: disco con ~58 GB libres tras limpiar caché de Spotify (autorizado) y logs del sistema. `sudo` disponible para dependencias de Playwright.
+Para ejecutar las pruebas del navegador, consulte el README.
 
 ## 5. Notas de seguridad vigentes
 
