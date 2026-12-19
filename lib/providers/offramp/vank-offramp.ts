@@ -290,14 +290,9 @@ export async function submitSep10Challenge(
 // SEP-38 quote
 // ---------------------------------------------------------------------------
 
-function parseJsonStringLiteral(text: string, key: string): string | null {
-  // Extrae literales numéricos o string sin pasar por Number.
-  const re = new RegExp(`"${key}"\\s*:\\s*(?:"(-?\\d+(?:\\.\\d+)?)"|(-?\\d+(?:\\.\\d+)?))`);
-  const m = re.exec(text);
-  if (!m) return null;
-  const lit = m[1] ?? m[2];
-  if (!lit || /e/i.test(lit)) return null;
-  return lit;
+function responseString(value: unknown): string | null {
+  if (typeof value === "string" && /^-?\d+(?:\.\d+)?$/.test(value)) return value;
+  return null;
 }
 
 export class VankOffRampProvider
@@ -322,18 +317,15 @@ export class VankOffRampProvider
         "El stellar.toml de VANK no declara ANCHOR_QUOTE_SERVER (SEP-38).",
       );
     }
-    const sellAsset = `iso4217:COP`;
-    const buyAsset = `stellar:USDC:${anchor.usdcIssuer}`;
+    const sellAsset = `stellar:USDC:${anchor.usdcIssuer}`;
+    const buyAsset = `iso4217:COP`;
     const usdcDecimal = formatUnits(amountUsdcUnits, 7);
 
-    // SEP-38: el anchor vende COP (iso4217:COP) y compra USDC (stellar:USDC:...).
-    // Para un retiro se expresa cuánto USDC recibe el anchor (buy_amount).
     const body = new URLSearchParams({
       sell_asset: sellAsset,
       buy_asset: buyAsset,
-      buy_amount: usdcDecimal,
-      sell_delivery_method: "bank_transfer",
-      buy_delivery_method: "stellar",
+      sell_amount: usdcDecimal,
+      sell_delivery_method: this.cfg.vank.sellDeliveryMethod,
       country_code: "CO",
       context: "sep6",
     });
@@ -343,10 +335,10 @@ export class VankOffRampProvider
       res = await fetch(`${anchor.quoteServer}/quote`, {
         method: "POST",
         headers: {
-          "content-type": "application/x-www-form-urlencoded",
+          "content-type": "application/json",
           accept: "application/json",
         },
-        body,
+        body: JSON.stringify(Object.fromEntries(body)),
         signal: AbortSignal.timeout(10_000),
         cache: "no-store",
       });
@@ -371,47 +363,55 @@ export class VankOffRampProvider
       );
     }
 
-    const sellAmountLit = parseJsonStringLiteral(text, "sell_amount");
-    const buyAmountLit = parseJsonStringLiteral(text, "buy_amount");
-    const priceLit = parseJsonStringLiteral(text, "price");
-    const expiresAtLit = parseJsonStringLiteral(text, "expires_at");
+    let data: Record<string, unknown>;
+    try {
+      data = JSON.parse(text) as Record<string, unknown>;
+    } catch {
+      throw new ProviderUnavailableError(this.id, "Respuesta SEP-38 de VANK no es JSON válido.");
+    }
+    const sellAmountLit = responseString(data.sell_amount);
+    const buyAmountLit = responseString(data.buy_amount);
+    const expiresAtLit = typeof data.expires_at === "string" ? data.expires_at : null;
+    if (data.sell_asset !== sellAsset || data.buy_asset !== buyAsset) {
+      throw new ProviderUnavailableError(this.id, "Respuesta SEP-38 de VANK con activos distintos a los solicitados.");
+    }
     if (!sellAmountLit || !buyAmountLit) {
       throw new ProviderUnavailableError(
         this.id,
         "Respuesta SEP-38 de VANK sin sell_amount/buy_amount legibles.",
       );
     }
-    const sellCopMinor = parseDecimal(sellAmountLit, 2); // COP (2 dec)
-    const buyUsdc = parseDecimal(buyAmountLit, 7);
-    if (buyUsdc <= 0n || sellCopMinor <= 0n) {
+    const sellUsdcUnits = parseDecimal(sellAmountLit, 7);
+    const buyCopMinor = parseDecimal(buyAmountLit, 2);
+    if (sellUsdcUnits !== amountUsdcUnits || buyCopMinor <= 0n) {
       throw new ProviderUnavailableError(this.id, "VANK cotizó cero.");
     }
-    // Tasa COP por USDC como racional: sellCop(2 dec) / buyUsdc(7 dec).
-    const scale = 10n ** 5n;
-    const rateNum = sellCopMinor * scale;
-    const rateDen = buyUsdc;
-    const fee = parseJsonStringLiteral(text, "total");
+    // SEP-38 reports the exact requested sell amount and COP received.
+    const rateNum = buyCopMinor * 10n ** 5n;
+    const rateDen = amountUsdcUnits;
+    const feeObject = data.fee && typeof data.fee === "object" ? data.fee as Record<string, unknown> : null;
+    const fee = feeObject ? responseString(feeObject.total) : null;
+    const feeAsset = feeObject && typeof feeObject.asset === "string" ? feeObject.asset : null;
     let feeBps = 0;
-    if (fee && priceLit) {
+    if (fee && feeAsset === "iso4217:COP") {
       try {
         const feeCop = parseDecimal(fee, 2);
-        if (sellCopMinor > 0n) {
-          feeBps = Number((feeCop * 10_000n) / sellCopMinor);
+        if (buyCopMinor > 0n) {
+          feeBps = Number((feeCop * 10_000n) / buyCopMinor);
         }
       } catch {
         // tarifa no interpretable: se deja 0 (solo informativo)
       }
     }
-    let expiresAt = Date.now() + 300_000;
-    if (expiresAtLit) {
-      const d = new Date(expiresAtLit);
-      if (!Number.isNaN(d.getTime())) expiresAt = d.getTime();
+    const expiresAt = expiresAtLit ? new Date(expiresAtLit).getTime() : Number.NaN;
+    if (!Number.isFinite(expiresAt)) {
+      throw new ProviderUnavailableError(this.id, "Respuesta SEP-38 de VANK sin expires_at válido.");
     }
     return {
       providerId: this.id,
       simulated: false,
       amountInUsdc: amountUsdcUnits.toString(),
-      amountOutCop: sellCopMinor.toString(),
+      amountOutCop: buyCopMinor.toString(),
       feeBps,
       rateNum: rateNum.toString(),
       rateDen: rateDen.toString(),

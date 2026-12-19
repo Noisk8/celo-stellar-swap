@@ -58,6 +58,8 @@ export interface ServerConfig {
     tomlUrl: string;
     /** true si el baseUrl apunta al anchor de producción (mainnet). */
     isProduction: boolean;
+    /** SEP-38 sell delivery method for Bre-B withdrawals. */
+    sellDeliveryMethod: string;
   };
   uniswapV4: {
     poolFee: number;
@@ -163,6 +165,7 @@ export function getServerConfig(): ServerConfig {
       baseUrl: vankBaseUrl,
       tomlUrl: `${vankBaseUrl.replace(/\/$/, "")}/.well-known/stellar.toml`,
       isProduction: vankIsProduction,
+      sellDeliveryMethod: process.env.VANK_SELL_DELIVERY_METHOD?.trim() || "breb",
     },
     uniswapV4: {
       poolFee: readInt(
