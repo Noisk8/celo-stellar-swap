@@ -1,5 +1,4 @@
 import { NextResponse, connection } from "next/server";
-import crypto from "node:crypto";
 import { ConfigError, getServerConfig } from "@/lib/config";
 import {
   STELLAR_USDC_CIRCLE_ISSUER,
@@ -180,9 +179,4 @@ export async function POST(request: Request): Promise<NextResponse> {
     { order: saved, existed: false },
     { status: 201, headers: { "cache-control": "no-store" } },
   );
-}
-
-/** Utilidad interna expuesta para depuración de ids (no usada por el cliente). */
-export function newOrderId(): string {
-  return crypto.randomUUID();
 }

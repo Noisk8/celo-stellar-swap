@@ -4,7 +4,7 @@ import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { WagmiProvider, createConfig, http } from "wagmi";
 import { celo } from "wagmi/chains";
-import { injected } from "wagmi/connectors";
+import { injected } from "wagmi/connectors/injected";
 
 function makeWagmiConfig() {
   return createConfig({
