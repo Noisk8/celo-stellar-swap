@@ -21,7 +21,7 @@ import {
   StrKey,
   TransactionBuilder,
 } from "@stellar/stellar-sdk";
-import type { ServerConfig } from "@/lib/config";
+import { assertExecutionAllowed, type ServerConfig } from "@/lib/config";
 import { parseDecimal, formatUnits } from "@/lib/money";
 import { STELLAR_USDC_DECIMALS } from "@/lib/chains";
 
@@ -229,12 +229,15 @@ export async function buildUsdcPaymentXdr(
 
 /**
  * Envía una transacción YA FIRMADA por la billetera del usuario.
- * El llamador debe haber pasado antes por assertExecutionAllowed.
+ * No se confía en que el llamador ya haya comprobado la guarda.
  */
 export async function submitSignedTransaction(
   cfg: ServerConfig,
   signedXdr: string,
 ): Promise<{ hash: string; ledger?: number }> {
+  if (cfg.mode === "demo" || cfg.stellarNetwork === "public") {
+    assertExecutionAllowed(cfg, "stellar-mainnet-payment");
+  }
   const passphrase = networkPassphrase(cfg);
   const tx = TransactionBuilder.fromXDR(signedXdr, passphrase);
   const res = await horizonServer(cfg).submitTransaction(tx);
