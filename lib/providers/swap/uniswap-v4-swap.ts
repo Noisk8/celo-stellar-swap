@@ -8,7 +8,7 @@
  *   nunca cae de vuelta a un mock en silencio.
  */
 
-import { createPublicClient, http, type PublicClient } from "viem";
+import { createPublicClient, decodeFunctionResult, encodeFunctionData, http } from "viem";
 import { celo } from "viem/chains";
 import {
   CELO_COPM,
@@ -68,16 +68,21 @@ const QUOTER_ABI = [
   },
 ] as const;
 
-let cachedClient: PublicClient | null = null;
+function makeCeloClient(rpcUrl: string) {
+  return createPublicClient({
+    chain: celo,
+    transport: http(rpcUrl),
+  });
+}
+type CeloPublicClient = ReturnType<typeof makeCeloClient>;
+
+let cachedClient: CeloPublicClient | null = null;
 let cachedRpcUrl = "";
 let tokensVerified = false;
 
-function getClient(rpcUrl: string): PublicClient {
+function getClient(rpcUrl: string): CeloPublicClient {
   if (!cachedClient || cachedRpcUrl !== rpcUrl) {
-    cachedClient = createPublicClient({
-      chain: celo,
-      transport: http(rpcUrl),
-    });
+    cachedClient = makeCeloClient(rpcUrl);
     cachedRpcUrl = rpcUrl;
     tokensVerified = false;
   }
@@ -85,7 +90,7 @@ function getClient(rpcUrl: string): PublicClient {
 }
 
 async function verifyToken(
-  client: PublicClient,
+  client: CeloPublicClient,
   address: string,
   expectedSymbol: string,
   expectedDecimals: number,
@@ -129,8 +134,7 @@ export class UniswapV4SwapProvider implements SwapProvider {
         await verifyToken(client, CELO_USDT.address, "USDT", 6, "USDT");
         tokensVerified = true;
       }
-      const [amountOut] = await client.readContract({
-        address: UNISWAP_V4_CELO.quoter as `0x${string}`,
+      const callData = encodeFunctionData({
         abi: QUOTER_ABI,
         functionName: "quoteExactInputSingle",
         args: [
@@ -140,14 +144,30 @@ export class UniswapV4SwapProvider implements SwapProvider {
               currency1: UNISWAP_V4_POOL_CELO.currency1,
               fee: this.cfg.uniswapV4.poolFee,
               tickSpacing: this.cfg.uniswapV4.poolTickSpacing,
-              hook: this.cfg.uniswapV4.poolHook as `0x${string}`,
-            } as never,
+              hooks: this.cfg.uniswapV4.poolHook as `0x${string}`,
+            },
             zeroForOne: false, // vendemos COPm (currency1) -> recibimos USDT (currency0)
             exactAmount: amountCopmUnits,
             hookData: "0x",
           },
         ],
       });
+      const callResult = await client.call({
+        to: UNISWAP_V4_CELO.quoter as `0x${string}`,
+        data: callData,
+      });
+      if (!callResult.data) {
+        throw new ProviderUnavailableError(
+          this.id,
+          "V4Quoter no devolvió datos (llamada de solo lectura sin resultado).",
+        );
+      }
+      const decoded = decodeFunctionResult({
+        abi: QUOTER_ABI,
+        functionName: "quoteExactInputSingle",
+        data: callResult.data,
+      }) as readonly [bigint, bigint];
+      const amountOut = decoded[0];
       if (amountOut === 0n) {
         throw new ProviderUnavailableError(
           this.id,

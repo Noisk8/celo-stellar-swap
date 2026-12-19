@@ -42,9 +42,14 @@ export class WalletsKitStellarWallet implements StellarWallet {
   }
 
   private async loadKit() {
-    const mod = await import("@creit.tech/stellar-wallets-kit");
-    const { StellarWalletsKit, Networks, VarialModule, WalletConnectModule } = mod;
-    const modules = [new VarialModule()];
+    const [mod, varialMod, wcMod] = await Promise.all([
+      import("@creit.tech/stellar-wallets-kit"),
+      import("@creit.tech/stellar-wallets-kit/modules/varial"),
+      import("@creit.tech/stellar-wallets-kit/modules/wallet-connect"),
+    ]);
+    const { StellarWalletsKit, Networks } = mod;
+    const modules = [new varialMod.VarialModule()];
+    const WalletConnectModule = wcMod.WalletConnectModule;
     if (this.walletConnectProjectId) {
       modules.push(
         new WalletConnectModule({

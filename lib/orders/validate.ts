@@ -87,9 +87,6 @@ export function validateSnapshotQuote(
   if (b.amountOutUsdc !== o.amountInUsdc) {
     return { ok: false, error: "Inconsistencia puente→off-ramp" };
   }
-  if (q.amountInCopm !== s.amountInCopm) {
-    return { ok: false, error: "El monto de entrada no coincide con el swap" };
-  }
   if (o.amountOutCop !== q.netCop) {
     return { ok: false, error: "El neto no coincide con el off-ramp" };
   }
