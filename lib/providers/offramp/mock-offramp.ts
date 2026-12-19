@@ -51,11 +51,12 @@ export class MockOffRampProvider
       );
     }
     // USDC (7 dec) -> COP (2 dec): tasa 3950 COP/USDC, luego comisión.
+    // unidades COP = unidades USDC * tasa / 10^(7-2)
     const scale = 10n ** 5n; // 7 - 2 = 5
     const gross = applyRate(
       amountUsdcUnits,
-      SIM_RATE_COP_PER_USDC_NUM * scale,
-      SIM_RATE_COP_PER_USDC_DEN,
+      SIM_RATE_COP_PER_USDC_NUM,
+      SIM_RATE_COP_PER_USDC_DEN * scale,
       "floor",
     );
     const net = applyRate(gross, BigInt(10_000 - SIM_FEE_BPS), 10_000n, "floor");

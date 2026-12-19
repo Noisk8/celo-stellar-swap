@@ -31,7 +31,6 @@ import {
 import { verifyUsdcReceipt, type ReceiptCheck } from "@/lib/stellar/service";
 import { validateSnapshotQuote } from "@/lib/orders/validate";
 
-export const runtime = "nodejs";
 
 type Ctx = { params: Promise<{ id: string }> };
 
@@ -134,6 +133,22 @@ export async function POST(request: Request, ctx: Ctx): Promise<NextResponse> {
         }
         const next: Order = JSON.parse(JSON.stringify(order)) as Order;
         next.scenario = scenario as DemoScenario;
+        next.updatedAt = now;
+        return NextResponse.json({ order: saveOrder(next) });
+      }
+
+      case "demo-expire-quote": {
+        if (cfg.mode !== "demo") {
+          return NextResponse.json({ error: "Solo en modo demo.", code: "DEMO_ONLY" }, { status: 403 });
+        }
+        if (order.state !== "quoted") {
+          return NextResponse.json(
+            { error: "Solo se puede vencer una cotización antes de confirmar el swap.", code: "INVALID_STATE" },
+            { status: 409 },
+          );
+        }
+        const next: Order = JSON.parse(JSON.stringify(order)) as Order;
+        next.quote.expiresAt = now - 1;
         next.updatedAt = now;
         return NextResponse.json({ order: saveOrder(next) });
       }

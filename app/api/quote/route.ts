@@ -8,7 +8,6 @@ import { ProviderUnavailableError } from "@/lib/providers/types";
 import { composeQuote } from "@/lib/quote";
 import { saveQuote } from "@/lib/quote-store";
 
-export const runtime = "nodejs";
 
 interface LegReport {
   ok: boolean;

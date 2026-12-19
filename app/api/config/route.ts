@@ -3,7 +3,6 @@ import { connection } from "next/server";
 import { ConfigError, getServerConfig, toPublicConfig } from "@/lib/config";
 import { probeAnchorReachable } from "@/lib/providers/offramp/vank-offramp";
 
-export const runtime = "nodejs";
 
 /** GET /api/config — configuración pública (sin secretos) y sondas de solo lectura. */
 export async function GET(): Promise<NextResponse> {

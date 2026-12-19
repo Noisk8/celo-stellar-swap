@@ -17,7 +17,6 @@ import {
 import { createServerProviders } from "@/lib/providers/server";
 import { discoverAnchor } from "@/lib/providers/offramp/vank-offramp";
 
-export const runtime = "nodejs";
 
 const SCENARIOS = new Set<DemoScenario>(["none", "wrong-issuer", "no-receipt", "refund"]);
 

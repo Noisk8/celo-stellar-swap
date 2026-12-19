@@ -44,7 +44,7 @@ function baseOrder(): Order {
       providerId: "mock-offramp-simulado",
       simulated: true,
       amountInUsdc: "2914400",
-      amountOutCop: "1150930000",
+      amountOutCop: "11224023",
       feeBps: 250,
       rateNum: "3950",
       rateDen: "1",

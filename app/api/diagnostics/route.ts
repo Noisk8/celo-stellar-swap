@@ -5,7 +5,6 @@ import { ProviderUnavailableError } from "@/lib/providers/types";
 import { probeAnchorReachable, discoverAnchor } from "@/lib/providers/offramp/vank-offramp";
 import { probeHorizon } from "@/lib/stellar/service";
 
-export const runtime = "nodejs";
 
 interface LegDiagnostic {
   leg: "swap" | "bridge" | "offramp" | "stellar";

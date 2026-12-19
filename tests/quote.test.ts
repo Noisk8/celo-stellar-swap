@@ -30,7 +30,7 @@ function legs(now = 1_000_000n) {
     providerId: "mock-offramp-simulado",
     simulated: true,
     amountInUsdc: "2914400",
-    amountOutCop: "1150930000", // 11.509.300,00 COP
+    amountOutCop: "11224023", // 112.240,23 COP
     feeBps: 250,
     rateNum: "3950",
     rateDen: "1",
@@ -45,9 +45,9 @@ describe("quote composer", () => {
     const l = legs();
     const q = composeQuote({ mode: "demo", quoteId: "SIM-Q-1", now: 1_000_000, ...l });
     expect(q.simulated).toBe(true);
-    expect(q.netCop).toBe("1150930000");
+    expect(q.netCop).toBe("11224023");
     // mínimo = neto - 50 bps (floor)
-    expect(q.minReceiveCop).toBe("1145175350");
+    expect(q.minReceiveCop).toBe("11167902");
     expect(q.expiresAt).toBe(1_090_000);
     expect(q.warnings.join(" ")).toMatch(/no es atómico/);
     expect(q.warnings.join(" ")).toMatch(/no garantizada/);

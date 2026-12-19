@@ -2,7 +2,6 @@ import { NextResponse, connection } from "next/server";
 import { ConfigError, getServerConfig } from "@/lib/config";
 import { getOrder, isValidOrderId, rehydrateOrder } from "@/lib/orders/store";
 
-export const runtime = "nodejs";
 
 type Ctx = { params: Promise<{ id: string }> };
 
