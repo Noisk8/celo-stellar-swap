@@ -62,7 +62,8 @@ export function FlowTracker({ order }: { order: Order }) {
               key={st}
               data-testid={`tracker-${st}`}
               data-reached={reached ? "true" : "false"}
-              className={`flex items-center gap-2 rounded-lg px-2 py-1.5 ${
+              aria-current={current ? "step" : undefined}
+              className={`flex min-w-0 items-center gap-2 rounded-lg px-2 py-1.5 ${
                 current
                   ? "bg-emerald-50 font-semibold text-emerald-900"
                   : reached
@@ -77,8 +78,10 @@ export function FlowTracker({ order }: { order: Order }) {
               >
                 {reached ? "✓" : i + 1}
               </span>
-              <span>{ORDER_STATE_LABELS[st]}</span>
-              {current && <span className="ml-auto text-[11px] text-emerald-700">actual</span>}
+              <span className="min-w-0 flex-1 truncate">{ORDER_STATE_LABELS[st]}</span>
+              {current && (
+                <span className="shrink-0 text-[11px] font-semibold text-emerald-700">actual</span>
+              )}
             </li>
           );
         })}
