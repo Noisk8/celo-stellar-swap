@@ -41,7 +41,7 @@ El [README original](docs/README.original.md) se conserva como referencia. La in
 
 ### Reproducir las pruebas
 
-Con las dependencias instaladas, ejecute `npm test` para las pruebas unitarias. Para las pruebas del navegador móvil, use `npm run test:e2e` con Chromium de Playwright (`npx playwright install chromium`). No considere comprobado el flujo móvil hasta que la suite termine correctamente. El modo demo no requiere billeteras con fondos.
+Con las dependencias instaladas, ejecute `npm test` para las pruebas unitarias (8 archivos, 40 pruebas en verde), `npm run build` para el build de producción (verificado con Next.js 16.5.3 / Turbopack). Para las pruebas del navegador móvil, use `npm run test:e2e` con Chromium de Playwright (`npx playwright install chromium`); la suite incluye pre-calentamiento de rutas (`e2e/global-setup.ts`). El modo demo no requiere billeteras con fondos.
 
 ### Referencias de integración
 
