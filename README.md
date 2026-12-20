@@ -13,6 +13,12 @@ npm run dev
 
 Abra [localhost:3000](http://localhost:3000). Sin configurar variables, la aplicación selecciona el modo demo. No se necesitan credenciales de proveedores para ese modo.
 
+## Documentación
+
+- [Guía de uso (Tutorial)](docs/guia-usuario.md): cómo usar la app paso a paso en modo demo y probar escenarios de error.
+- [Guía para desarrolladores](docs/guia-desarrollador.md): estructura del proyecto, variables de entorno, comandos de verificación y convenciones de commits.
+- [README original](docs/README.original.md): documento inicial conservado como referencia.
+
 ## Dónde continuar el desarrollo
 
 | Para trabajar en… | Empiece por… |
